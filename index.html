@@ -1,0 +1,615 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Brand Here | Cyber Resilience & IT Strategy Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.5);
+            --vibrant-pink: #f43f5e;
+            --vibrant-emerald: #10b981;
+            --vibrant-amber: #f59e0b;
+            --bg-primary: #ffffff;
+            --text-primary: #0f172a;
+        }
+
+        body { font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; transition: background-color 0.5s ease, color 0.5s ease; overflow-x: hidden; }
+        
+        body.immersion-mode {
+            background-color: #020617;
+            color: #f8fafc;
+            --bg-primary: #020617;
+            --text-primary: #f8fafc;
+        }
+        
+        .immersion-mode .bg-white { background-color: #0f172a !important; color: #f8fafc !important; border-color: #1e293b !important; }
+        .immersion-mode .text-slate-900 { color: #f8fafc !important; }
+        .immersion-mode .text-slate-500 { color: #94a3b8 !important; }
+        .immersion-mode .bg-slate-50 { background-color: #1e293b !important; }
+        .immersion-mode nav { background-color: rgba(2, 6, 23, 0.95) !important; border-color: #1e293b !important; }
+
+        .hero-overlay { background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(67, 56, 202, 0.8) 100%); }
+        
+        .marquee-container { background: #0f172a; overflow: hidden; white-space: nowrap; padding: 14px 0; border-bottom: 2px solid var(--accent); }
+        .marquee-content { display: inline-block; animation: marquee 30s linear infinite; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #a5b4fc; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; }
+        @keyframes marquee { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+
+        .gauge-container { width: 240px; height: 120px; position: relative; overflow: hidden; margin: 0 auto; }
+        .gauge-bg { width: 240px; height: 240px; border-radius: 50%; border: 20px solid #f1f5f9; position: absolute; top: 0; box-sizing: border-box; }
+        .immersion-mode .gauge-bg { border-color: #1e293b; }
+        .gauge-sectors { position: absolute; width: 240px; height: 240px; border-radius: 50%; border: 20px solid transparent; border-top-color: var(--vibrant-emerald); border-left-color: var(--vibrant-amber); top: 0; transform: rotate(45deg); box-sizing: border-box; }
+        .gauge-needle { width: 4px; height: 100px; background: #0f172a; position: absolute; bottom: 0; left: 118px; transform-origin: bottom center; transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); transform: rotate(-90deg); z-index: 10; border-radius: 4px; }
+        .immersion-mode .gauge-needle { background: #fff; }
+
+        .pressure-bar { height: 12px; border-radius: 6px; background: #1e293b; overflow: hidden; position: relative; }
+        .pressure-fill { height: 100%; width: 10%; transition: width 0.5s ease; }
+        
+        .path-container { position: relative; height: 100px; width: 100%; overflow: hidden; }
+        .path-svg { width: 100%; height: 100px; }
+        .path-marker { transition: all 0.8s ease; }
+
+        .interactive-card { border: 1px solid rgba(226, 232, 240, 1); transition: all 0.3s ease; }
+        .interactive-card:hover { border-color: var(--accent); }
+        
+        .cyber-grid { background-image: radial-gradient(rgba(99, 102, 241, 0.2) 1px, transparent 1px); background-size: 30px 30px; }
+
+        .btn-vibrant { background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%); transition: all 0.3s ease; }
+        .btn-vibrant:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -5px rgba(236, 72, 153, 0.4); }
+
+        .premium-tag { background: linear-gradient(90deg, #6366f1, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Chatbot Styles */
+        #chat-widget { position: fixed; bottom: 2rem; right: 2rem; z-index: 500; }
+        #chat-panel { width: 380px; height: 500px; position: absolute; bottom: 5rem; right: 0; border-radius: 2rem; overflow: hidden; display: flex; flex-direction: column; transform-origin: bottom right; transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); opacity: 0; transform: scale(0.5); pointer-events: none; }
+        #chat-panel.active { opacity: 1; transform: scale(1); pointer-events: auto; }
+        .user-msg { align-self: flex-end; background: var(--accent); color: white; border-radius: 1.25rem 1.25rem 0.25rem 1.25rem; }
+        .bot-msg { align-self: flex-start; background: #f1f5f9; color: #0f172a; border-radius: 1.25rem 1.25rem 1.25rem 0.25rem; }
+        .immersion-mode .bot-msg { background: #1e293b; color: #f8fafc; }
+
+    </style>
+</head>
+<body class="bg-white text-slate-900">
+
+    <div class="marquee-container">
+        <div class="marquee-content">
+            SEC-OPS UPDATE: GLOBAL THREAT ACTOR ACTIVITY INCREASING // RECOVERY LATENCY REDUCED BY 14% // SYSTEM STATUS: NOMINAL // ENCRYPTION PROTOCOL: AES-256 ACTIVE // LATEST INTEL: ZERO-DAY EXPLOIT MITIGATED //
+        </div>
+    </div>
+
+    <nav class="sticky top-0 z-[100] bg-white/95 backdrop-blur-xl border-b border-slate-100 px-6 py-4 transition-colors">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="font-extrabold tracking-tighter text-xl uppercase bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-pink-600 to-violet-600">Your Brand Here</div>
+            <div class="hidden md:flex space-x-8 text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
+                <a href="#interactives" class="hover:text-indigo-600 transition-colors">Diagnostics</a>
+                <a href="#library" class="hover:text-indigo-600 transition-colors">Intelligence</a>
+                <a href="#briefings" class="hover:text-indigo-600 transition-colors">Vault</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleImmersion()" class="bg-indigo-600 px-4 py-2 rounded-full transition-all hover:bg-pink-600 shadow-lg shadow-indigo-500/10">
+                    <span id="immersionText" class="text-[9px] font-extrabold uppercase tracking-widest text-white">Immersion Mode: Off</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Orientation Layer -->
+    <section class="relative h-[70vh] flex items-center justify-center overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2000&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover" alt="Enterprise Data Infrastructure">
+        <div class="absolute inset-0 hero-overlay"></div>
+        <div class="relative z-10 max-w-5xl px-6 text-center text-white">
+            <div class="inline-block border border-pink-400/50 bg-pink-500/10 px-4 py-1.5 rounded-full mb-8 text-[10px] font-extrabold uppercase tracking-[0.2em] text-pink-200 backdrop-blur-md">Operational Intelligence 2026</div>
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-8 leading-tight tracking-tight">Recovery is an operational reality.</h1>
+            <p class="text-lg md:text-xl text-indigo-100/90 max-w-2xl mx-auto mb-10 font-medium">We help security and infrastructure teams make recovery reliable in real conditions. The focus is on getting data and operations back quickly, safely, and with confidence when it matters most.
+
+Our platform gives clear visibility into recovery readiness, reduces recovery time across hybrid and multi cloud environments, and limits blast radius through built in isolation and integrity controls. The result is faster decisions, fewer unknowns, and resilience that supports the business rather than slowing it down.</p>
+            
+            <div class="max-w-md mx-auto bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
+                <p class="text-[10px] font-bold uppercase tracking-widest mb-3 opacity-70">Tailor your experience</p>
+                <div class="flex gap-2">
+                    <select class="w-full bg-transparent border border-white/30 rounded-lg px-3 py-2 text-xs font-bold outline-none cursor-pointer" onchange="filterContext(this.value)">
+                        <option value="all" class="text-slate-900">Environment Type</option>
+                        <option value="hybrid" class="text-slate-900">Hybrid Cloud</option>
+                        <option value="legacy" class="text-slate-900">Legacy Core</option>
+                        <option value="native" class="text-slate-900">Cloud Native</option>
+                    </select>
+                    <select class="w-full bg-transparent border border-white/30 rounded-lg px-3 py-2 text-xs font-bold outline-none cursor-pointer" onchange="filterContext(this.value)">
+                        <option value="all" class="text-slate-900">Primary Focus</option>
+                        <option value="security" class="text-slate-900">Threat Mitigation</option>
+                        <option value="recovery" class="text-slate-900">System Recovery</option>
+                        <option value="governance" class="text-slate-900">Compliance</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interaction Layer -->
+    <main id="interactives" class="py-24 space-y-32 bg-slate-50/50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-extrabold mb-4">Strategic Assessment Suite</h2>
+                <p class="text-slate-500 font-medium">Progressive diagnostics for the modern security posture.</p>
+            </div>
+
+            <!-- Interactive 1 -->
+            <div class="grid lg:grid-cols-2 gap-8 mb-32 items-stretch">
+                <div class="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="gauge-container mb-10"><div class="gauge-bg"></div><div class="gauge-sectors"></div><div id="riskNeedle" class="gauge-needle"></div></div>
+                        <div id="riskUI" class="min-h-[300px]"></div>
+                    </div>
+                </div>
+                <div class="bg-slate-900 text-white p-10 rounded-[2.5rem] shadow-xl flex flex-col">
+                    <div class="mb-8">
+                        <span class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Live Insight Panel</span>
+                        <h4 class="text-2xl font-bold mt-2">Security Risk Posture</h4>
+                    </div>
+                    <div id="riskInsight" class="flex-grow space-y-6 text-slate-300">
+                        <p class="italic text-slate-500">Awaiting diagnostic input...</p>
+                    </div>
+                    <div id="riskPremium" class="hidden mt-10 p-6 bg-white/5 rounded-2xl border border-white/10">
+                        <p class="text-[10px] font-bold text-pink-400 uppercase tracking-widest mb-2">Recommended Briefing</p>
+                        <h5 class="font-bold text-lg mb-3">The Invisible Perimeter</h5>
+                        <button onclick="openPremium(0)" class="text-indigo-400 font-black text-[10px] uppercase tracking-widest hover:text-white transition">Access Briefing →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive 2 -->
+            <div class="grid lg:grid-cols-2 gap-8 mb-32 items-stretch">
+                <div class="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="mb-10">
+                            <div class="flex justify-between text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">
+                                <span>Pressure Level</span>
+                                <span id="pressureLabel">STABLE</span>
+                            </div>
+                            <div class="pressure-bar"><div id="pressureFill" class="pressure-fill bg-indigo-600 w-0"></div></div>
+                        </div>
+                        <div id="pressureUI" class="min-h-[300px]"></div>
+                    </div>
+                </div>
+                <div class="bg-slate-900 text-white p-10 rounded-[2.5rem] shadow-xl flex flex-col">
+                    <div class="mb-8">
+                        <span class="text-[10px] font-black text-pink-400 uppercase tracking-widest">Incident Response Insight</span>
+                        <h4 class="text-2xl font-bold mt-2">Response Decision Matrix</h4>
+                    </div>
+                    <div id="pressureInsight" class="flex-grow space-y-6 text-slate-300">
+                        <p class="italic text-slate-500">Simulate an incident to begin...</p>
+                    </div>
+                    <div id="pressurePremium" class="hidden mt-10 p-6 bg-white/5 rounded-2xl border border-white/10">
+                        <p class="text-[10px] font-bold text-pink-400 uppercase tracking-widest mb-2">Recommended Briefing</p>
+                        <h5 class="font-bold text-lg mb-3">Zero-Latency Recovery</h5>
+                        <button onclick="openPremium(1)" class="text-indigo-400 font-black text-[10px] uppercase tracking-widest hover:text-white transition">Access Briefing →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive 3 -->
+            <div class="grid lg:grid-cols-2 gap-8 items-stretch">
+                <div class="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="path-container mb-10">
+                            <svg class="path-svg" viewBox="0 0 400 100">
+                                <path d="M10,80 Q100,20 200,80 T390,20" fill="none" stroke="#f1f5f9" stroke-width="6"/>
+                                <circle id="pathMarker" cx="10" cy="80" r="8" fill="#6366f1" class="path-marker shadow-lg"/>
+                            </svg>
+                        </div>
+                        <div id="maturityUI" class="min-h-[300px]"></div>
+                    </div>
+                </div>
+                <div class="bg-slate-900 text-white p-10 rounded-[2.5rem] shadow-xl flex flex-col">
+                    <div class="mb-8">
+                        <span class="text-[10px] font-black text-amber-400 uppercase tracking-widest">Maturity Navigator</span>
+                        <h4 class="text-2xl font-bold mt-2">Operating Posture Analysis</h4>
+                    </div>
+                    <div id="maturityInsight" class="flex-grow space-y-6 text-slate-300">
+                        <p class="italic text-slate-500">Map your journey to see analysis...</p>
+                    </div>
+                    <div id="maturityPremium" class="hidden mt-10 p-6 bg-white/5 rounded-2xl border border-white/10">
+                        <p class="text-[10px] font-bold text-pink-400 uppercase tracking-widest mb-2">Recommended Briefing</p>
+                        <h5 class="font-bold text-lg mb-3">Enterprise Resilience 2030</h5>
+                        <button onclick="openPremium(2)" class="text-indigo-400 font-black text-[10px] uppercase tracking-widest hover:text-white transition">Access Briefing →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Intelligence Library (Insight Layer) -->
+    <section id="library" class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-3 gap-12 mb-24 items-center">
+                <div class="lg:col-span-2">
+                    <h2 class="text-5xl font-extrabold mb-6 tracking-tight">Intelligence Library</h2>
+                    <p class="text-slate-500 text-xl font-medium">Ungated analysis for the resilient enterprise.</p>
+                </div>
+            </div>
+
+            <div class="mb-20">
+                <h3 class="text-sm font-black uppercase tracking-widest text-indigo-600 mb-8 border-b border-indigo-100 pb-4">Editor's Picks</h3>
+                <div id="curatedGrid" class="grid md:grid-cols-3 gap-8"></div>
+            </div>
+
+            <div id="libraryGrid" class="grid md:grid-cols-3 lg:grid-cols-4 gap-8"></div>
+        </div>
+    </section>
+
+    <!-- Briefing Vault (Deepening Layer) -->
+    <section id="briefings" class="bg-slate-950 py-32 px-6 text-white overflow-hidden relative">
+        <div class="absolute inset-0 cyber-grid opacity-20"></div>
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="text-center mb-20">
+                <h2 class="text-5xl font-extrabold mb-6 tracking-tight">Premium Briefing Vault</h2>
+                <p class="text-indigo-300 text-lg font-medium">High-density research reports for executive leadership.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div onclick="openPremium(0)" class="bg-white/5 border border-white/10 p-10 rounded-[3rem] cursor-pointer hover:bg-white/10 transition group">
+                    <span class="premium-tag font-black text-[10px] uppercase tracking-widest">Exclusive Access</span>
+                    <h4 class="text-2xl font-bold mt-4 mb-6 group-hover:text-indigo-400">The Invisible Perimeter</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-8">A 1,200-word analysis on shifting from endpoint security to logical data isolation.</p>
+                    <span class="text-white font-black text-[10px] uppercase tracking-widest">View Briefing →</span>
+                </div>
+                <div onclick="openPremium(1)" class="bg-white/5 border border-white/10 p-10 rounded-[3rem] cursor-pointer hover:bg-white/10 transition group">
+                    <span class="premium-tag font-black text-[10px] uppercase tracking-widest">Exclusive Access</span>
+                    <h4 class="text-2xl font-bold mt-4 mb-6 group-hover:text-indigo-400">Zero-Latency Recovery</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-8">Technical architecture for achieving near-zero RTO across distributed multi-cloud environments.</p>
+                    <span class="text-white font-black text-[10px] uppercase tracking-widest">View Briefing →</span>
+                </div>
+                <div onclick="openPremium(2)" class="bg-white/5 border border-white/10 p-10 rounded-[3rem] cursor-pointer hover:bg-white/10 transition group">
+                    <span class="premium-tag font-black text-[10px] uppercase tracking-widest">Exclusive Access</span>
+                    <h4 class="text-2xl font-bold mt-4 mb-6 group-hover:text-indigo-400">Enterprise Resilience 2030</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-8">Strategic foresight report on the convergence of AI, quantum computing, and data protection.</p>
+                    <span class="text-white font-black text-[10px] uppercase tracking-widest">View Briefing →</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white py-12 px-6 border-t border-slate-100 text-center">
+        <div class="max-w-4xl mx-auto">
+            <div class="font-extrabold text-xl uppercase tracking-tighter mb-4 text-slate-800">Your Brand Here</div>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-widest">Demand Studio Immersive Hub &copy; 2026</p>
+        </div>
+    </footer>
+
+    <!-- Chat Widget -->
+    <div id="chat-widget">
+        <button onclick="toggleChat()" class="bg-indigo-600 w-16 h-16 rounded-full flex items-center justify-center text-white shadow-2xl hover:scale-110 transition-transform active:scale-95">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        </button>
+        <div id="chat-panel" class="bg-white shadow-2xl border border-slate-100">
+            <div class="bg-indigo-600 p-6 flex justify-between items-center text-white">
+                <span class="font-black text-[10px] uppercase tracking-widest">AI Resilience Expert</span>
+                <button onclick="toggleChat()" class="opacity-70 hover:opacity-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="chat-history" class="flex-grow overflow-y-auto p-6 flex flex-col space-y-4"></div>
+            <div class="p-4 border-t border-slate-100 bg-slate-50/50">
+                <div class="flex space-x-2">
+                    <input type="text" id="chat-input" placeholder="Ask a question..." class="flex-grow bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-600" onkeypress="if(event.key === 'Enter') sendMsg()">
+                    <button onclick="sendMsg()" class="bg-indigo-600 text-white p-3 rounded-xl">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal" class="fixed inset-0 z-[200] bg-slate-950/90 backdrop-blur-xl hidden flex items-center justify-center p-6">
+        <div class="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[3rem] shadow-2xl relative">
+            <button onclick="closeModal()" class="absolute top-8 right-8 text-slate-400 hover:text-slate-900 transition-colors">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <div id="modalBody" class="p-12 md:p-20"></div>
+        </div>
+    </div>
+
+    <!-- Final State -->
+    <div id="finalState" class="fixed inset-0 z-[300] bg-white hidden flex items-center justify-center text-center p-6">
+        <div class="max-w-2xl">
+            <div class="font-black text-indigo-600 text-2xl mb-12 uppercase tracking-tighter">Demand Studio</div>
+            <h2 class="text-4xl font-extrabold mb-6">Thank you so much for your interest in immersive content hubs.</h2>
+            <p class="text-slate-500 text-xl font-medium mb-12">Please contact us here for more information.</p>
+            <a href="mailto:info@demand-studio.com?subject=Please send me more information about immersive content hubs&body=Please send me more information about immersive content hubs." class="inline-block bg-slate-900 text-white px-12 py-5 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-indigo-600 transition">info@demand-studio.com</a>
+        </div>
+    </div>
+
+    <script>
+        function toggleImmersion() {
+            document.body.classList.toggle('immersion-mode');
+            document.getElementById('immersionText').innerText = document.body.classList.contains('immersion-mode') ? "Immersion Mode: On" : "Immersion Mode: Off";
+        }
+
+        const libraryAssets = [
+            { t: "Immutable Architecture", d: "Blueprint for zero-trust data storage.", type: "Whitepaper", r: "5 min", img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=800", tags: ['security'] },
+            { t: "The MTTR Fallacy", d: "Why recovery speed isn't the only metric.", type: "Article", r: "6 min", img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800", tags: ['recovery'] },
+            { t: "Legacy Isolation Checklist", d: "Steps for securing unpatchable subnets.", type: "Checklist", r: "4 min", img: "https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=800", tags: ['legacy'] },
+            { t: "Cloud Egress Security", d: "Hardening egress paths to prevent exfiltration.", type: "Whitepaper", r: "10 min", img: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?q=80&w=800", tags: ['hybrid'] },
+            { t: "Hybrid Cloud Resilience", d: "Unified data management strategies.", type: "Guide", r: "12 min", img: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800", tags: ['hybrid'] },
+            { t: "Quantum Threat Mitigation", d: "Preparing for post-quantum cryptography.", type: "Article", r: "8 min", img: "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800", tags: ['native'] },
+            { t: "Supply Chain Hardening", d: "Software bill of materials (SBOM) guide.", type: "Whitepaper", r: "15 min", img: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=800", tags: ['governance'] },
+            { t: "Regulatory Drift", d: "Staying ahead of cross-border data laws.", type: "Analysis", r: "7 min", img: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=800", tags: ['governance'] },
+            { t: "Air-Gapped Realities", d: "Modernizing the physical disconnection.", type: "Guide", r: "6 min", img: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=800", tags: ['security'] },
+            { t: "Data Exfiltration Vectors", d: "Hidden paths attackers use today.", type: "Whitepaper", r: "11 min", img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800", tags: ['security'] },
+            { t: "Container Backup Strategy", d: "Stateless vs Stateful recovery.", type: "Framework", r: "9 min", img: "https://images.unsplash.com/photo-1587560699334-cc4ff634909a?q=80&w=800", tags: ['native'] },
+            { t: "SaaS Protection Gaps", d: "The shared responsibility trap.", type: "Article", r: "5 min", img: "https://vendelocity.com/wp-content/uploads/2020/07/SaaS-and-Related-Images-877x432-1.jpeg", tags: ['native'] },
+            { t: "Cyber Vaulting 101", d: "Creating the ultimate line of defense.", type: "Checklist", r: "4 min", img: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800", tags: ['security'] },
+            { t: "Active Directory Health", d: "The core of your recovery path.", type: "Whitepaper", r: "13 min", img: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=800", tags: ['legacy'] },
+            { t: "Ransomware Negotiation", d: "A strategic view of the 'no-pay' policy.", type: "Analysis", r: "8 min", img: "https://images.unsplash.com/photo-1535223289827-42f1e9919769?q=80&w=800", tags: ['security'] },
+            { t: "The SRE Perspective", d: "Site reliability for security teams.", type: "Article", r: "10 min", img: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=800", tags: ['native'] },
+            { t: "Endpoint Integrity", d: "Validating the last mile of data.", type: "Guide", r: "6 min", img: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=800", tags: ['security'] },
+            { t: "Metadata Forensics", d: "Learning from what attackers leave behind.", type: "Whitepaper", r: "14 min", img: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=800", tags: ['security'] }
+        ];
+
+        function renderLibrary() {
+            const grid = document.getElementById('libraryGrid');
+            const curated = document.getElementById('curatedGrid');
+            
+            const cardHTML = (a, i) => `
+                <div onclick="openLibraryAsset(${i})" class="bg-white border border-slate-200 rounded-[2.5rem] overflow-hidden hover:shadow-2xl hover:border-indigo-600 transition-all cursor-pointer group flex flex-col h-full">
+                    <div class="h-48 overflow-hidden"><img src="${a.img}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"></div>
+                    <div class="p-8 flex flex-col flex-grow">
+                        <span class="text-[9px] font-black text-indigo-500 uppercase tracking-widest block mb-3">${a.type} • ${a.r}</span>
+                        <h4 class="font-bold text-lg mb-2 group-hover:text-indigo-600">${a.t}</h4>
+                        <p class="text-slate-500 text-xs font-medium leading-relaxed mb-6">${a.d}</p>
+                        <span class="mt-auto text-indigo-600 font-black uppercase text-[9px] tracking-widest group-hover:text-pink-600">Explore Insight →</span>
+                    </div>
+                </div>`;
+
+            grid.innerHTML = libraryAssets.slice(3).map((a, i) => cardHTML(a, i+3)).join('');
+            curated.innerHTML = libraryAssets.slice(0, 3).map((a, i) => cardHTML(a, i)).join('');
+        }
+
+        function filterContext(tag) {
+            const grid = document.getElementById('libraryGrid');
+            const items = libraryAssets.slice(3).filter(a => tag === 'all' || a.tags.includes(tag));
+            grid.innerHTML = items.map((a, i) => `
+                <div onclick="openLibraryAsset(${libraryAssets.indexOf(a)})" class="bg-white border border-slate-200 rounded-[2.5rem] overflow-hidden hover:shadow-2xl hover:border-indigo-600 transition-all cursor-pointer group flex flex-col h-full">
+                    <div class="h-48 overflow-hidden"><img src="${a.img}" class="w-full h-full object-cover"></div>
+                    <div class="p-8">
+                        <span class="text-[9px] font-black text-indigo-500 uppercase tracking-widest block mb-3">${a.type}</span>
+                        <h4 class="font-bold text-lg mb-2">${a.t}</h4>
+                        <p class="text-slate-500 text-xs font-medium mb-6">${a.d}</p>
+                    </div>
+                </div>`).join('');
+        }
+
+        // Interactive 1 Logic
+        const riskQuestions = [
+            { q: "How often are recovery environments tested?", a: ["Quarterly", "Annually", "On infrastructure change"], v: [20, 10, -5] },
+            { q: "Where is your secondary copy stored?", a: ["On-prem tape", "Cloud object storage", "Isolated Air-Gap"], v: [30, 10, -15] },
+            { q: "Detection method for backup corruption?", a: ["Manual verification", "Automated anomaly alerts", "Scheduled script"], v: [25, -10, 15] },
+            { q: "Level of data immutability?", a: ["Soft-delete enabled", "Write Once Read Many (WORM)", "None"], v: [5, -20, 40] },
+            { q: "Time to identify a ransomware event?", a: ["< 1 hour", "1-6 hours", "6+ hours"], v: [-15, 10, 35] }
+        ];
+        let currentRiskQ = 0;
+        let riskScore = -90;
+        function updateRiskUI() {
+            const ui = document.getElementById('riskUI');
+            const insight = document.getElementById('riskInsight');
+            if(currentRiskQ < riskQuestions.length) {
+                const q = riskQuestions[currentRiskQ];
+                ui.innerHTML = `<h5 class="text-xl font-bold mb-8">${q.q}</h5><div class="space-y-4">${q.a.map((ans, i) => `<button onclick="ansRisk(${q.v[i]})" class="w-full text-left p-6 rounded-2xl border border-slate-100 hover:border-indigo-600 font-bold transition-all text-sm">${ans}</button>`).join('')}</div>`;
+            } else {
+                ui.innerHTML = `<div class="text-center py-10"><h5 class="text-3xl font-black text-indigo-600 mb-4">Assessment Complete</h5><p class="text-slate-500 font-bold">Post-analysis results available in the Insight Panel.</p></div>`;
+                document.getElementById('riskPremium').classList.remove('hidden');
+                insight.innerHTML = `<div class="space-y-6">
+                    <div><h6 class="text-indigo-400 font-black text-[10px] uppercase mb-2">Posture Snapshot</h6><p>Your current configuration relies heavily on detection speed rather than isolation strength.</p></div>
+                    <div><h6 class="text-indigo-400 font-black text-[10px] uppercase mb-2">Common Misjudgment</h6><p>Many teams assume cloud storage is immutable by default; it often requires explicit locking protocols.</p></div>
+                    <div><h6 class="text-indigo-400 font-black text-[10px] uppercase mb-2">Efficiency Path</h6><p>Prioritizing logical air-gaps reduces the blast radius of credential compromise by 70%.</p></div>
+                </div>`;
+            }
+        }
+        function ansRisk(v) { 
+            riskScore += v; 
+            document.getElementById('riskNeedle').style.transform = `rotate(${riskScore}deg)`;
+            currentRiskQ++; 
+            updateRiskUI(); 
+            if(currentRiskQ < riskQuestions.length) {
+                document.getElementById('riskInsight').innerHTML = `<p class="italic text-indigo-300">Calculating posture impact based on question ${currentRiskQ}...</p>`;
+            }
+        }
+
+        // Interactive 2 Logic
+        const scenarios = [
+            { q: "Unauthorized transfer detected at 02:00 UTC. Initial action?", a: ["Isolate subnet", "Monitor egress", "Revoke credentials"], p: [20, 50, 30] },
+            { q: "Attacker initiates large-scale deletion. Do you:", a: ["Disable API keys", "Freeze storage accounts", "Initiate restore loop"], p: [15, 10, 40] }
+        ];
+        let currentP = 0;
+        function updatePressureUI() {
+            const ui = document.getElementById('pressureUI');
+            if(currentP < scenarios.length) {
+                const s = scenarios[currentP];
+                ui.innerHTML = `<h5 class="text-xl font-bold mb-8">${s.q}</h5><div class="space-y-4">${s.a.map((ans, i) => `<button onclick="ansPressure(${s.p[i]})" class="w-full text-left p-6 rounded-2xl border border-slate-100 hover:border-indigo-600 font-bold transition-all text-sm">${ans}</button>`).join('')}</div>`;
+            } else {
+                ui.innerHTML = `<h5 class="text-2xl font-black text-indigo-600 text-center">Simulated Complete</h5>`;
+                document.getElementById('pressurePremium').classList.remove('hidden');
+                document.getElementById('pressureInsight').innerHTML = `
+                    <div class="space-y-6">
+                        <div><h6 class="text-pink-400 font-black text-[10px] uppercase mb-2">Response Quality</h6><p>Your decision chain prioritized service availability over data containment.</p></div>
+                        <div><h6 class="text-pink-400 font-black text-[10px] uppercase mb-2">Operational Trade-off</h6><p>Monitoring egress increases forensic data but exponentially increases risk of full exfiltration.</p></div>
+                        <div><h6 class="text-pink-400 font-black text-[10px] uppercase mb-2">Strategic Correction</h6><p>Implementing automated "circuit-breakers" for bulk deletions prevents permanent loss during high-stress windows.</p></div>
+                    </div>`;
+            }
+        }
+        function ansPressure(p) {
+            const fill = document.getElementById('pressureFill');
+            const label = document.getElementById('pressureLabel');
+            fill.style.width = p + '%';
+            if(p > 40) label.innerText = "CRITICAL";
+            currentP++;
+            updatePressureUI();
+        }
+
+        // Interactive 3 Logic
+        let currentM = 0;
+        function updateMaturityUI() {
+            const ui = document.getElementById('maturityUI');
+            const steps = ["Manual & Reactive", "Standardized & Policy-Driven", "Optimized & Automated", "Resilient & Self-Healing"];
+            if(currentM < steps.length) {
+                ui.innerHTML = `<h5 class="text-xl font-bold mb-8">Select current capability level:</h5><button onclick="ansMaturity()" class="w-full p-10 rounded-[2rem] bg-indigo-50 border-2 border-indigo-600 font-bold text-indigo-600">${steps[currentM]}</button><p class="mt-4 text-[10px] font-bold text-slate-400 text-center">Click to progress to next stage</p>`;
+            } else {
+                ui.innerHTML = `<h5 class="text-2xl font-black text-indigo-600 text-center">Journey Mapped</h5>`;
+                document.getElementById('maturityPremium').classList.remove('hidden');
+                document.getElementById('maturityInsight').innerHTML = `
+                <div class="space-y-6">
+                    <div><h6 class="text-amber-400 font-black text-[10px] uppercase mb-2">Current Capability</h6><p>Your organization is moving toward a self-healing state, but lacks integration between security and ops.</p></div>
+                    <div><h6 class="text-amber-400 font-black text-[10px] uppercase mb-2">Structural Constraint</h6><p>Siloed data prevents shared intelligence between threat detection and recovery orchestration.</p></div>
+                    <div><h6 class="text-amber-400 font-black text-[10px] uppercase mb-2">Enabling Factor</h6><p>Adopting Unified Recovery Management (URM) bridges this gap, enabling automated response triggering.</p></div>
+                </div>`;
+            }
+        }
+        function ansMaturity() {
+            currentM++;
+            const marker = document.getElementById('pathMarker');
+            const x = 10 + (currentM * 100);
+            marker.setAttribute('cx', x);
+            updateMaturityUI();
+        }
+
+        // Premium Flow
+        function openPremium(id) {
+            const briefings = [
+                { t: "The Invisible Perimeter", img1: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b", img2: "https://images.unsplash.com/photo-1518770660439-4636190af475" },
+                { t: "Zero-Latency Recovery", img1: "https://images.unsplash.com/photo-1451187580459-43490279c0fa", img2: "https://images.unsplash.com/photo-1558494949-ef010cbdcc51" },
+                { t: "Enterprise Resilience 2030", img1: "https://images.unsplash.com/photo-1460925895917-afdab827c52f", img2: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f" }
+            ];
+            const b = briefings[id];
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('modalBody').innerHTML = `
+                <div class="max-w-3xl mx-auto">
+                    <span class="premium-tag font-black text-[11px] uppercase tracking-[0.4em] mb-4 block">Gated Strategic Briefing</span>
+                    <h2 class="text-5xl font-black mb-12 tracking-tighter">${b.t}</h2>
+                    <div class="bg-slate-50 p-12 rounded-[3rem] border-2 border-slate-100">
+                        <h4 class="text-2xl font-bold mb-8">Access Verification Required</h4>
+                        <form onsubmit="handlePremiumAccess(event)" class="space-y-6">
+                            <input type="text" placeholder="First Name" required class="w-full px-8 py-5 rounded-2xl border border-slate-200 font-bold">
+                            <input type="email" placeholder="Work Email" required class="w-full px-8 py-5 rounded-2xl border border-slate-200 font-bold">
+                            <div class="flex items-start space-x-3 py-4">
+                                <input type="checkbox" id="optin" required class="w-5 h-5 mt-1 cursor-pointer accent-indigo-600">
+                                <label for="optin" class="text-xs font-bold text-slate-500">Your opt-in statement here</label>
+                            </div>
+                            <button type="submit" class="w-full btn-vibrant text-white py-6 rounded-2xl font-black uppercase text-sm tracking-widest shadow-xl">Unlock Full Briefing</button>
+                        </form>
+                    </div>
+                </div>`;
+        }
+
+        function handlePremiumAccess(e) {
+            e.preventDefault();
+            document.getElementById('finalState').classList.remove('hidden');
+        }
+
+        function openLibraryAsset(i) {
+            const a = libraryAssets[i];
+            const next1 = libraryAssets[(i+1)%libraryAssets.length];
+            const next2 = libraryAssets[(i+2)%libraryAssets.length];
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('modalBody').innerHTML = `
+                <div class="max-w-3xl mx-auto">
+                    <span class="text-indigo-600 font-black text-[10px] uppercase tracking-widest mb-4 block">${a.type} • ${a.r}</span>
+                    <h2 class="text-4xl font-black mb-8">${a.t}</h2>
+                    <img src="${a.img}" class="w-full h-64 object-cover rounded-[2rem] mb-12 shadow-lg">
+                    <div class="prose prose-slate max-w-none text-slate-600 font-medium leading-relaxed">
+                        <h4 class="text-xl font-bold text-slate-900 mb-4">Strategic Overview</h4>
+                        <p class="mb-6">Data resilience in 2026 is defined by the convergence of logical air-gapping and automated forensic validation. Organizations are shifting away from monolithic backup structures toward distributed, immutable nodes that can be restored in parallel.</p>
+                        <p class="mb-10">The primary challenge is no longer just "the copy," but the integrity of the environment it is restored into. A compromised Active Directory or DNS layer makes even the fastest backup useless.</p>
+                    </div>
+                    <div class="border-t border-slate-100 pt-12 mt-12">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-6">Related Reading</p>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div onclick="openLibraryAsset(${libraryAssets.indexOf(next1)})" class="p-6 bg-slate-50 rounded-2xl border border-slate-100 cursor-pointer hover:border-indigo-600 transition">
+                                <h5 class="font-bold text-sm mb-1">${next1.t}</h5>
+                                <span class="text-[9px] font-black text-indigo-500 uppercase">${next1.type}</span>
+                            </div>
+                            <div onclick="openLibraryAsset(${libraryAssets.indexOf(next2)})" class="p-6 bg-slate-50 rounded-2xl border border-slate-100 cursor-pointer hover:border-indigo-600 transition">
+                                <h5 class="font-bold text-sm mb-1">${next2.t}</h5>
+                                <span class="text-[9px] font-black text-indigo-500 uppercase">${next2.type}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+        // Chatbot Logic
+        const chatKB = [
+            { k: ["cyber resilience"], a: "Cyber resilience is the ability of an organization to anticipate, withstand, recover from, and adapt to adverse cyber events. It focuses on maintaining operational continuity even during an attack." },
+            { k: ["backup", "recovery", "difference"], a: "Backup is the act of copying data to a safe location. Recovery is the process of restoring that data and associated systems to a functional state. You can have a perfect backup and still have a failed recovery." },
+            { k: ["mttr"], a: "Mean Time to Recovery (MTTR) is often misleading because it averages simple and complex failures. Peer leaders focus on RTO/RPO variances and the 'longest tail' recovery scenarios." },
+            { k: ["immutable", "snapshots"], a: "Immutable snapshots are data copies that cannot be deleted or modified for a set period, even with administrative privileges. They are the primary defense against ransomware deletion tactics." },
+            { k: ["configuration drift"], a: "Drift occurs when system settings change over time from the baseline. In recovery, this leads to failed restores because the 'as-is' environment no longer matches the recovery blueprint." },
+            { k: ["escalation", "friction"], a: "Friction occurs when decision-making layers (IT vs Executive) are not aligned on acceptable data loss during an incident. Pressure testing these decision gates is critical for rapid response." },
+            { k: ["operational resilience"], a: "In practice, it means your core business processes can survive the total loss of primary IT infrastructure by utilizing pre-validated, isolated recovery environments." },
+            { k: ["pressure test", "assumptions"], a: "Pressure testing involves simulating high-stress failure scenarios to see where documented plans break. It moves strategy from theoretical to proven capability." },
+            { k: ["maturity mapping", "scoring"], a: "Scoring is a static grade; mapping is a journey. Mapping identifies the constraints and enabling factors unique to your environment's current stage of growth." },
+            { k: ["recovery failure", "causes"], a: "The most common causes are credential compromise, corrupted backups, undocumented environment changes, and lack of clean, isolated compute for restoration." },
+            { k: ["validate", "restore test"], a: "Validation should include data integrity checks, application dependency mapping, and network connectivity verification in a sandbox before final cutover." },
+            { k: ["identity", "recovery"], a: "Identity is the 'master key.' If your Active Directory or identity provider is compromised or unavailable, systems cannot be restored. Identity recovery must be prioritized first." },
+            { k: ["air gap", "airgapping"], a: "Modern air-gapping is logical, not just physical. It uses isolated management planes and one-way data flows to ensure backups are unreachable from the primary network." },
+            { k: ["prioritise remediation"], a: "Realistic prioritization focuses on 'critical path' assets—the systems that must be online for the business to function—rather than trying to fix every vulnerability at once." }
+        ];
+
+        let chatInitialized = false;
+
+        function toggleChat() {
+            const panel = document.getElementById('chat-panel');
+            panel.classList.toggle('active');
+            if(!chatInitialized) {
+                addChatMsg("bot", "Hello, I’m your AI expert, and I can be trained on your brand and your solution.");
+                chatInitialized = true;
+            }
+        }
+
+        function addChatMsg(role, text) {
+            const hist = document.getElementById('chat-history');
+            const div = document.createElement('div');
+            div.className = `p-4 max-w-[85%] text-sm font-medium ${role === 'user' ? 'user-msg' : 'bot-msg'}`;
+            div.innerText = text;
+            hist.appendChild(div);
+            hist.scrollTop = hist.scrollHeight;
+        }
+
+        function sendMsg() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim().toLowerCase();
+            if(!text) return;
+
+            addChatMsg("user", input.value);
+            input.value = "";
+
+            let found = false;
+            for(let entry of chatKB) {
+                if(entry.k.some(key => text.includes(key))) {
+                    setTimeout(() => addChatMsg("bot", entry.a), 500);
+                    found = true;
+                    break;
+                }
+            }
+
+            if(!found) {
+                setTimeout(() => {
+                    addChatMsg("bot", "I don't have a specific answer for that yet. Here are 3 things I can help with:\n1. What is cyber resilience?\n2. What are immutable snapshots?\n3. How does identity affect recovery?\n\nPlease feel free to rephrase your question.");
+                }, 500);
+            }
+        }
+
+        window.onload = () => {
+            renderLibrary();
+            updateRiskUI();
+            updatePressureUI();
+            updateMaturityUI();
+        };
+    </script>
+</body>
+</html>
